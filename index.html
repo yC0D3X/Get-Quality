@@ -1,137 +1,16 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>Get Quality — Gerador de OS</title>
-<link rel="stylesheet" href="css/styles.css" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+  // Tema antes da pintura (evita flash do tema).
+  try { if (localStorage.getItem("gq_tema") === "claro") document.documentElement.classList.add("light"); } catch (e) {}
+</script>
 </head>
 <body>
-<script>
-  // Síncrono e antes de qualquer pintura: se este navegador já tem acesso
-  // lembrado, mostra o app na hora — mata o flash da tela de login no reload.
-  try { if (localStorage.getItem("gq_acesso") === "1") document.body.classList.add("app-ready"); } catch (e) {}
-  try { if (localStorage.getItem("gq_tema") === "claro") document.body.classList.add("light"); } catch (e) {}
-</script>
-<!-- Banco de itens embutido (cópia de segurança, usada quando o Firestore não responde) -->
-<script type="application/json" id="banco-itens">
-{
-  "itens": [
-    { "id": "vaso",      "nome": "Vaso sanitário",                   "preco": 250 },
-    { "id": "sifao",     "nome": "Sifão",                            "preco": 50  },
-    { "id": "valvula",   "nome": "Válvula de escoamento",            "preco": 50  },
-    { "id": "torn_mono", "nome": "Torneira mono comando",            "preco": 250 },
-    { "id": "torn_simp", "nome": "Torneira simples",                 "preco": 120 },
-    { "id": "acab_reg",  "nome": "Acabamento de registro",           "preco": 70  },
-    { "id": "acab_polo", "nome": "Acabamento registro polo da Deca", "preco": 120 },
-    { "id": "chuveiro",  "nome": "Chuveiro",                         "preco": 150 },
-    { "id": "ducha",     "nome": "Ducha higiênica",                  "preco": 120 },
-    { "id": "toalheiro", "nome": "Toalheiro elétrico",               "preco": 350 },
-    { "id": "acessorio", "nome": "Acessório (cada item)",            "preco": 90  },
-    { "id": "dispenser", "nome": "Dispenser",                        "preco": 70  },
-    { "id": "acab_14",   "nome": "Acabamento de registro 1/4",       "preco": 80  }
-  ]
-}
-</script>
-
-<!-- Diagnóstico (só aparece com ?debug=1 na URL) -->
-<div id="dbg" style="position:fixed;left:0;right:0;bottom:0;z-index:200;background:#000;color:#0f0;font:11px/1.45 monospace;padding:6px 8px;display:none;word-break:break-all;white-space:pre-wrap"></div>
-
-<!-- ===== Portão de login: única coisa visível sem acesso ===== -->
-<div id="gate">
-  <div class="gate-card">
-    <img id="gateLogo" alt="Get Quality" />
-    <h1>Get <b>Quality</b></h1>
-    <div class="sub">Gerador de Ordem de Serviço</div>
-    <button id="btnLogin" style="display:none">Entrar com Google</button>
-    <button id="btnGateSair" style="display:none">Sair</button>
-    <div id="gateMsg">Verificando acesso…</div>
-  </div>
-</div>
-
-<div class="wrap">
-  <header class="app">
-    <img class="logo" src="data:image/jpeg;base64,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" alt="Get Quality" />
-    <div>
-      <h1>Get <b>Quality</b></h1>
-      <p>Ordem de serviço • PDF pronto</p>
-    </div>
-    <button id="btnNovaOS" class="nova-os"><span class="ic" data-ic="filePlus"></span>Nova ordem</button>
-    <button id="btnMenu" class="nova-os icon-only" title="Menu" style="margin-left:8px"><span class="ic" data-ic="menu"></span></button>
-    <div id="menu" class="menu">
-      <button id="btnTema" class="menu-item"><span class="ic" data-ic="sun"></span>Modo claro</button>
-      <button id="btnConfig" class="menu-item" style="display:none"><span class="ic" data-ic="settings" data-anim="spin"></span>Configuração</button>
-      <button id="btnBaixarBanco" class="menu-item" style="display:none"><span class="ic" data-ic="download" data-anim="bob"></span>Backup</button>
-      <button id="btnAdmin" class="menu-item"><span class="ic" data-ic="logout" data-anim="slide"></span>Sair da conta</button>
-    </div>
-  </header>
-
-  <div class="field">
-    <label>Título da OS</label>
-    <input id="osTitulo" type="text" placeholder="Ex: Instalação banheiro suíte" />
-  </div>
-  <div class="field">
-    <label>Cliente</label>
-    <input id="osCliente" type="text" placeholder="Nome do cliente" />
-  </div>
-  <div class="field">
-    <label>Observações (opcional)</label>
-    <textarea id="osObs" placeholder="Condições, prazo, forma de pagamento..."></textarea>
-  </div>
-
-  <div id="ambientes"></div>
-
-  <button class="btn add-amb" id="btnAddAmb"><span class="ic" data-ic="plus"></span>Adicionar ambiente</button>
-
-  <p class="hint">Toque no <b>valor de um item</b> na OS para alterar o preço só daquela ordem. Os itens ficam num <b>banco online</b> — adicionar/excluir aparece pra todos. Entre em <b>⚙︎ Acesso admin</b> para editar.</p>
-</div>
-
-<div class="bar">
-  <div class="inner">
-    <div class="row1">
-      <div class="tot">
-        <div class="l">Total da OS</div>
-        <div class="v" id="totalGeral">R$ 0,00</div>
-      </div>
-    </div>
-    <div class="actions">
-      <button class="pdf" id="btnGerar" disabled><span class="ic" data-ic="pdf" data-anim="bob"></span>Gerar PDF</button>
-      <button class="wpp" id="btnWpp" disabled><span class="ic" data-ic="whatsapp"></span>WhatsApp</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal" id="modal">
-  <div class="scrim" id="modalScrim"></div>
-  <div class="sheet">
-    <h3>Adicionar item</h3>
-    <div id="fonteBanco" class="fonte-banco" style="display:none"></div>
-    <div class="novo">
-      <input class="num n-nome" id="novoNome" type="text" placeholder="Novo item" />
-      <input class="num n-preco" id="novoPreco" type="text" inputmode="decimal" placeholder="Valor" />
-      <button id="btnNovoItem" title="Criar item"><span class="ic" data-ic="plus"></span></button>
-    </div>
-    <div class="search"><input id="busca" type="text" placeholder="Buscar itens" /></div>
-    <div class="list" id="listaProdutos"></div>
-    <button class="close" id="modalClose">Fechar</button>
-  </div>
-</div>
-
-<div class="modal" id="modalAcessos">
-  <div class="scrim" id="acessosScrim"></div>
-  <div class="sheet">
-    <h3>Liberar acessos</h3>
-    <div style="font-size:11.5px;color:var(--dim);padding:0 16px 10px;line-height:1.4">Quem entrar com o Google aparece aqui. Libere o acesso ou torne a pessoa admin.</div>
-    <div class="list" id="listaAcessos"></div>
-    <button class="close" id="acessosClose">Fechar</button>
-  </div>
-</div>
-
-<script type="module" src="js/main.js"></script>
+<div id="root"></div>
+<script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

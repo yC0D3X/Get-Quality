@@ -1,3 +1,9 @@
+# Docs locais (não vão para o GitHub)
 ESTADO-DO-PROJETO.md
 README.md
 .DS_Store
+
+# Dependências e build
+node_modules/
+dist/
+*.local
