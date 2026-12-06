@@ -39,9 +39,9 @@
     <img id="gateLogo" alt="Get Quality" />
     <h1>Get <b>Quality</b></h1>
     <div class="sub">Gerador de Ordem de Serviço</div>
-    <button id="btnLogin">Entrar com Google</button>
-    <button id="btnGateSair">Sair</button>
-    <div id="gateMsg"></div>
+    <button id="btnLogin" style="display:none">Entrar com Google</button>
+    <button id="btnGateSair" style="display:none">Sair</button>
+    <div id="gateMsg">Verificando acesso…</div>
   </div>
 </div>
 
@@ -53,6 +53,7 @@
       <p>Ordem de serviço • PDF pronto</p>
     </div>
     <button id="btnNovaOS" class="nova-os">✨ Nova ordem</button>
+    <button id="btnConfig" class="nova-os" title="Administração" style="margin-left:8px;display:none">⚙︎</button>
   </header>
 
   <div class="field">
@@ -102,7 +103,6 @@
     </div>
     <div class="banco-acoes">
       <button id="btnAdmin">⚙︎ Sair da conta</button>
-      <button id="btnAcessos" style="display:none">👥 Acessos</button>
       <button id="btnBaixarBanco">⬇︎ Backup</button>
     </div>
     <div class="search"><input id="busca" type="text" placeholder="Buscar itens" /></div>

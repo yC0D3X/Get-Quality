@@ -123,7 +123,7 @@ function iniciarBancoUI(){
   // Quando o acesso muda, atualiza textos e a lista (se aberta).
   on("acesso", function(){
     const b = $("btnAdmin"); if (b) b.textContent = "⚙︎ Sair da conta";
-    const ac = $("btnAcessos"); if (ac) ac.style.display = state.SUPERADMIN ? "block" : "none";
+    const cfg = $("btnConfig"); if (cfg) cfg.style.display = state.SUPERADMIN ? "" : "none";
     if (modal().classList.contains("open")) renderLista($("busca").value);
   });
 }

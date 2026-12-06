@@ -83,7 +83,7 @@ function render(users){
 }
 
 export function iniciarAcessos(){
-  $("btnAcessos").addEventListener("click", abrir);
+  $("btnConfig").addEventListener("click", abrir);
   $("acessosScrim").addEventListener("click", fechar);
   $("acessosClose").addEventListener("click", fechar);
 }
