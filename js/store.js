@@ -11,7 +11,7 @@ export const state = {
 
 // Donos iniciais: no 1º login já entram como admin (precisa das regras do
 // Firestore permitindo — veja o README). Qualquer outro entra pendente.
-export const OWNERS = ["mchagas.dev@gmail.com"];
+export const OWNERS = ["higormeneses@gmail.com"];
 
 /* ---- barramento de eventos (desacopla os módulos) ---- */
 const ouvintes = {};
