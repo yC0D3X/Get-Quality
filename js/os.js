@@ -4,6 +4,7 @@ import {
   state, $, uid, brl, parseValor,
   subtotalItem, totalAmbiente, totalGeral, on, emit
 } from "./store.js";
+import { ICON } from "./icons.js";
 
 const elAmb      = () => $("ambientes");
 const elTotal    = () => $("totalGeral");
@@ -60,7 +61,7 @@ export function render(){
       const pr = document.createElement("div");
       pr.className = "p" + (it.editado ? " edit" : "");
       const valTxt = document.createElement("span"); valTxt.textContent = brl(it.preco) + " / un";
-      const pen = document.createElement("span"); pen.className = "pen"; pen.textContent = "✎";
+      const pen = document.createElement("span"); pen.className = "pen"; pen.innerHTML = '<span class="ic">' + ICON.pencil + '</span>';
       pr.appendChild(valTxt); pr.appendChild(pen);
       pr.title = "Tocar para editar o valor nesta OS";
       pr.addEventListener("click", function(){ editarPreco(it); });
@@ -69,10 +70,10 @@ export function render(){
 
       const step = document.createElement("div");
       step.className = "stepper";
-      const minus = document.createElement("button"); minus.textContent = "−";
+      const minus = document.createElement("button"); minus.innerHTML = '<span class="ic">' + ICON.minus + '</span>';
       minus.addEventListener("click", function(){ it.quantidade = Math.max(1, it.quantidade - 1); render(); });
       const q = document.createElement("div"); q.className = "q"; q.textContent = String(it.quantidade);
-      const plus = document.createElement("button"); plus.textContent = "+";
+      const plus = document.createElement("button"); plus.innerHTML = '<span class="ic">' + ICON.plus + '</span>';
       plus.addEventListener("click", function(){ it.quantidade += 1; render(); });
       step.appendChild(minus); step.appendChild(q); step.appendChild(plus);
       row.appendChild(step);
@@ -84,7 +85,7 @@ export function render(){
       row.appendChild(sub);
 
       const del = document.createElement("button");
-      del.className = "del"; del.textContent = "✕"; del.title = "Remover item";
+      del.className = "del"; del.innerHTML = '<span class="ic">' + ICON.close + '</span>'; del.title = "Remover item";
       del.addEventListener("click", function(){
         a.itens = a.itens.filter(function(x){ return x !== it; });
         render();
@@ -95,7 +96,7 @@ export function render(){
     });
 
     const addItem = document.createElement("button");
-    addItem.className = "btn add-item"; addItem.textContent = "＋ Adicionar item";
+    addItem.className = "btn add-item"; addItem.innerHTML = '<span class="ic">' + ICON.plus + '</span>Adicionar item';
     addItem.addEventListener("click", function(){ emit("abrirModal", a.id); });
     card.appendChild(addItem);
 

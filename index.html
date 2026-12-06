@@ -16,6 +16,7 @@
   // Síncrono e antes de qualquer pintura: se este navegador já tem acesso
   // lembrado, mostra o app na hora — mata o flash da tela de login no reload.
   try { if (localStorage.getItem("gq_acesso") === "1") document.body.classList.add("app-ready"); } catch (e) {}
+  try { if (localStorage.getItem("gq_tema") === "claro") document.body.classList.add("light"); } catch (e) {}
 </script>
 <!-- Banco de itens embutido (cópia de segurança, usada quando o Firestore não responde) -->
 <script type="application/json" id="banco-itens">
@@ -60,8 +61,14 @@
       <h1>Get <b>Quality</b></h1>
       <p>Ordem de serviço • PDF pronto</p>
     </div>
-    <button id="btnNovaOS" class="nova-os">✨ Nova ordem</button>
-    <button id="btnConfig" class="nova-os" title="Administração" style="margin-left:8px;display:none">⚙︎</button>
+    <button id="btnNovaOS" class="nova-os"><span class="ic" data-ic="filePlus"></span>Nova ordem</button>
+    <button id="btnMenu" class="nova-os icon-only" title="Menu" style="margin-left:8px"><span class="ic" data-ic="menu"></span></button>
+    <div id="menu" class="menu">
+      <button id="btnTema" class="menu-item"><span class="ic" data-ic="sun"></span>Modo claro</button>
+      <button id="btnConfig" class="menu-item" style="display:none"><span class="ic" data-ic="settings"></span>Configuração</button>
+      <button id="btnBaixarBanco" class="menu-item" style="display:none"><span class="ic" data-ic="download"></span>Backup</button>
+      <button id="btnAdmin" class="menu-item"><span class="ic" data-ic="logout"></span>Sair da conta</button>
+    </div>
   </header>
 
   <div class="field">
@@ -79,7 +86,7 @@
 
   <div id="ambientes"></div>
 
-  <button class="btn add-amb" id="btnAddAmb">＋ Adicionar ambiente</button>
+  <button class="btn add-amb" id="btnAddAmb"><span class="ic" data-ic="plus"></span>Adicionar ambiente</button>
 
   <p class="hint">Toque no <b>valor de um item</b> na OS para alterar o preço só daquela ordem. Os itens ficam num <b>banco online</b> — adicionar/excluir aparece pra todos. Entre em <b>⚙︎ Acesso admin</b> para editar.</p>
 </div>
@@ -93,8 +100,8 @@
       </div>
     </div>
     <div class="actions">
-      <button class="pdf" id="btnGerar" disabled>📄 Gerar PDF</button>
-      <button class="wpp" id="btnWpp" disabled>WhatsApp</button>
+      <button class="pdf" id="btnGerar" disabled><span class="ic" data-ic="pdf"></span>Gerar PDF</button>
+      <button class="wpp" id="btnWpp" disabled><span class="ic" data-ic="whatsapp"></span>WhatsApp</button>
     </div>
   </div>
 </div>
@@ -107,11 +114,7 @@
     <div class="novo">
       <input class="num n-nome" id="novoNome" type="text" placeholder="Novo item" />
       <input class="num n-preco" id="novoPreco" type="text" inputmode="decimal" placeholder="Valor" />
-      <button id="btnNovoItem" title="Criar item">＋</button>
-    </div>
-    <div class="banco-acoes">
-      <button id="btnAdmin">⚙︎ Sair da conta</button>
-      <button id="btnBaixarBanco">⬇︎ Backup</button>
+      <button id="btnNovoItem" title="Criar item"><span class="ic" data-ic="plus"></span></button>
     </div>
     <div class="search"><input id="busca" type="text" placeholder="Buscar itens" /></div>
     <div class="list" id="listaProdutos"></div>

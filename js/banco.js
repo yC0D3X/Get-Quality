@@ -6,6 +6,7 @@ import {
   state, $, brl, semAcento, parseValor, lerBancoEmbutido, on, emit
 } from "./store.js";
 import { fazerLogout } from "./auth.js";
+import { ICON } from "./icons.js";
 
 const modal = () => $("modal");
 
@@ -60,7 +61,7 @@ function renderLista(filtro){
     row.appendChild(main);
 
     const rmc = document.createElement("button");
-    rmc.className = "rmc"; rmc.textContent = "✕"; rmc.title = "Excluir item do banco";
+    rmc.className = "rmc"; rmc.innerHTML = '<span class="ic">' + ICON.trash + '</span>'; rmc.title = "Excluir item do banco";
     rmc.addEventListener("click", async function(ev){
       ev.stopPropagation();
       if (!state.ADMIN){ alert("Você não tem permissão para editar o banco."); return; }
@@ -122,8 +123,9 @@ function iniciarBancoUI(){
 
   // Quando o acesso muda, atualiza textos e a lista (se aberta).
   on("acesso", function(){
-    const b = $("btnAdmin"); if (b) b.textContent = "⚙︎ Sair da conta";
+    // Configuração e Backup só para admin; Sair/Tema ficam sempre visíveis.
     const cfg = $("btnConfig"); if (cfg) cfg.style.display = state.SUPERADMIN ? "" : "none";
+    const bkp = $("btnBaixarBanco"); if (bkp) bkp.style.display = state.SUPERADMIN ? "" : "none";
     if (modal().classList.contains("open")) renderLista($("busca").value);
   });
 }

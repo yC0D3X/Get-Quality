@@ -9,12 +9,14 @@ import { iniciarOS } from "./os.js";
 import { iniciarBancoUI, conectarBanco, seedSeVazio } from "./banco.js";
 import { iniciarAcessos } from "./acessos.js";
 import { iniciarPDF } from "./pdf.js";
+import { iniciarUI } from "./ui.js";
 
 // Interface (listeners prontos antes do login disparar os eventos).
 iniciarOS();
 iniciarBancoUI();
 iniciarAcessos();
 iniciarPDF();
+iniciarUI();
 
 // Só conecta o banco quando o acesso é liberado — uma vez só.
 let conectado = false;

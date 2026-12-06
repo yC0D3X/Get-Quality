@@ -35,9 +35,14 @@ function render(users){
 
   users.forEach(function(u){
     const row = document.createElement("div"); row.className = "prow";
+    // Empilha no mobile: e-mail em cima, botões embaixo (sem sobreposição).
+    row.style.flexDirection = "column";
+    row.style.alignItems = "stretch";
+    row.style.gap = "10px";
 
-    const left = document.createElement("div"); left.style.flex = "1"; left.style.minWidth = "0";
+    const left = document.createElement("div"); left.style.minWidth = "0";
     const t = document.createElement("div"); t.className = "t";
+    t.style.wordBreak = "break-word";
     t.textContent = u.email + (u.id === meu ? " (você)" : "");
     const st = document.createElement("div"); st.style.fontSize = "11.5px"; st.style.fontWeight = "700";
     st.textContent = u.admin ? "Admin" : (u.aprovado ? "Liberado" : "Pendente");
@@ -46,11 +51,11 @@ function render(users){
     row.appendChild(left);
 
     const acoes = document.createElement("div");
-    acoes.style.display = "flex"; acoes.style.gap = "6px"; acoes.style.flex = "0 0 auto";
+    acoes.style.display = "flex"; acoes.style.gap = "8px";
 
     // Liberar / bloquear acesso.
     const bAcesso = document.createElement("button");
-    bAcesso.className = "rmc"; bAcesso.style.width = "auto"; bAcesso.style.padding = "0 10px";
+    bAcesso.className = "rmc"; bAcesso.style.width = "auto"; bAcesso.style.flex = "1"; bAcesso.style.padding = "11px 10px";
     if (u.aprovado){ bAcesso.textContent = "Bloquear"; }
     else { bAcesso.textContent = "Liberar"; bAcesso.style.borderColor = "var(--wpp)"; bAcesso.style.color = "var(--wpp)"; }
     bAcesso.addEventListener("click", function(){
@@ -61,7 +66,7 @@ function render(users){
 
     // Tornar / remover admin.
     const bAdmin = document.createElement("button");
-    bAdmin.className = "rmc"; bAdmin.style.width = "auto"; bAdmin.style.padding = "0 10px";
+    bAdmin.className = "rmc"; bAdmin.style.width = "auto"; bAdmin.style.flex = "1"; bAdmin.style.padding = "11px 10px";
     if (u.admin){ bAdmin.textContent = "− Admin"; }
     else { bAdmin.textContent = "+ Admin"; bAdmin.style.borderColor = "var(--gold)"; bAdmin.style.color = "var(--gold)"; }
     bAdmin.addEventListener("click", function(){
