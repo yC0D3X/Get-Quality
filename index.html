@@ -20,12 +20,15 @@
     background:var(--bg); color:var(--ink);
     padding:env(safe-area-inset-top) 0 0 0; -webkit-text-size-adjust:100%;
   }
+  ::placeholder{color:var(--dim);opacity:1}
   .wrap{max-width:560px;margin:0 auto;padding:14px 14px 190px}
   header.app{display:flex;align-items:center;gap:12px;margin-bottom:18px}
   header.app img.logo{width:46px;height:46px;border-radius:12px;flex:0 0 auto;object-fit:cover;box-shadow:var(--shadow)}
   header.app h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.2px}
   header.app h1 b{color:var(--gold)}
   header.app p{margin:0;font-size:12px;color:var(--dim)}
+  .nova-os{margin-left:auto;flex:0 0 auto;background:var(--card2);border:1px solid var(--line);color:var(--gold);border-radius:11px;padding:10px 12px;font-size:13px;font-weight:700;cursor:pointer}
+  .nova-os:active{transform:scale(.96)}
 
   .field{margin-bottom:12px}
   .field label{display:block;font-size:12px;color:var(--dim);margin:0 0 5px 2px;font-weight:600}
@@ -83,24 +86,26 @@
   .modal{position:fixed;inset:0;z-index:60;display:none}
   .modal.open{display:block}
   .modal .scrim{position:absolute;inset:0;background:rgba(0,0,0,.6)}
-  .modal .sheet{position:absolute;left:0;right:0;bottom:0;max-height:82vh;background:var(--card);border-radius:20px 20px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;animation:up .22s ease;padding-bottom:env(safe-area-inset-bottom)}
+  .modal .sheet{position:absolute;left:0;right:0;bottom:0;max-height:86vh;background:var(--card);border-radius:20px 20px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;animation:up .22s ease;padding-bottom:env(safe-area-inset-bottom)}
   @keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
   .sheet h3{margin:0;padding:16px 16px 4px;font-size:16px}
-  .novo{display:flex;gap:8px;padding:8px 16px 10px;border-bottom:1px solid var(--line)}
+  .novo{display:flex;gap:8px;padding:8px 16px 8px}
   .novo input.n-nome{flex:1;min-width:0}
   .novo input.n-preco{width:92px;flex:0 0 auto;text-align:right}
   .novo button{flex:0 0 auto;width:46px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--goldsoft),var(--gold2));color:#2a1e06;font-size:22px;font-weight:800;cursor:pointer}
   .novo button:active{transform:scale(.95)}
-  .novo-hint{font-size:11px;color:var(--dim);padding:0 16px 6px}
+  .banco-acoes{display:flex;gap:8px;padding:0 16px 8px;border-bottom:1px solid var(--line)}
+  .banco-acoes button{flex:1;background:var(--bg);border:1px solid var(--line);color:var(--dim);border-radius:10px;padding:9px;font-size:12px;font-weight:700;cursor:pointer}
+  .banco-acoes button:active{border-color:var(--gold);color:var(--gold)}
   .sheet .search{padding:10px 16px 10px}
   .sheet .list{overflow-y:auto;padding:0 10px 14px}
   .prow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 10px;border-radius:12px}
   .prow .main{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
   .prow:active .main{opacity:.7}
   .prow .t{font-size:15px;font-weight:600}
-  .prow .tagc{font-size:10px;color:var(--gold);font-weight:700;margin-left:6px}
   .prow .p{font-size:13px;color:var(--gold);font-weight:700;flex:0 0 auto}
-  .prow .rmc{flex:0 0 auto;width:30px;height:30px;border:1.5px solid var(--danger);background:transparent;color:var(--danger);border-radius:9px;font-size:14px;font-weight:800;cursor:pointer}
+  .prow .rmc{flex:0 0 auto;width:32px;height:32px;border:1.5px solid var(--danger);background:transparent;color:var(--danger);border-radius:9px;font-size:15px;font-weight:800;cursor:pointer}
+  .prow .rmc:active{background:var(--danger);color:#fff}
   .prow+.prow{border-top:1px solid var(--line)}
   .sheet .close{margin:4px 16px 14px;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px;font-weight:700;cursor:pointer}
 
@@ -109,6 +114,27 @@
 </style>
 </head>
 <body>
+<!-- Banco de itens embutido (cópia de segurança, usada quando o itens.json não pode ser lido) -->
+<script type="application/json" id="banco-itens">
+{
+  "itens": [
+    { "id": "vaso",      "nome": "Vaso sanitário",                   "preco": 250 },
+    { "id": "sifao",     "nome": "Sifão",                            "preco": 50  },
+    { "id": "valvula",   "nome": "Válvula de escoamento",            "preco": 50  },
+    { "id": "torn_mono", "nome": "Torneira mono comando",            "preco": 250 },
+    { "id": "torn_simp", "nome": "Torneira simples",                 "preco": 120 },
+    { "id": "acab_reg",  "nome": "Acabamento de registro",           "preco": 70  },
+    { "id": "acab_polo", "nome": "Acabamento registro polo da Deca", "preco": 120 },
+    { "id": "chuveiro",  "nome": "Chuveiro",                         "preco": 150 },
+    { "id": "ducha",     "nome": "Ducha higiênica",                  "preco": 120 },
+    { "id": "toalheiro", "nome": "Toalheiro elétrico",               "preco": 350 },
+    { "id": "acessorio", "nome": "Acessório (cada item)",            "preco": 90  },
+    { "id": "dispenser", "nome": "Dispenser",                        "preco": 70  },
+    { "id": "acab_14",   "nome": "Acabamento de registro 1/4",       "preco": 80  }
+  ]
+}
+</script>
+
 <div class="wrap">
   <header class="app">
     <img class="logo" src="data:image/jpeg;base64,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" alt="Get Quality" />
@@ -116,6 +142,7 @@
       <h1>Get <b>Quality</b></h1>
       <p>Ordem de serviço • PDF pronto</p>
     </div>
+    <button id="btnNovaOS" class="nova-os">✨ Nova ordem</button>
   </header>
 
   <div class="field">
@@ -135,7 +162,7 @@
 
   <button class="btn add-amb" id="btnAddAmb">＋ Adicionar ambiente</button>
 
-  <p class="hint">Toque no <b>valor de um item</b> na OS para alterar o preço só daquela ordem. No seletor de itens dá pra <b>criar novos produtos</b> com seu valor.</p>
+  <p class="hint">Toque no <b>valor de um item</b> na OS para alterar o preço só daquela ordem. Os itens vêm do <b>banco (itens.json)</b> — edite lá ou use os botões do seletor.</p>
 </div>
 
 <div class="bar">
@@ -162,8 +189,12 @@
       <input class="num n-preco" id="novoPreco" type="text" inputmode="decimal" placeholder="Valor" />
       <button id="btnNovoItem" title="Criar item">＋</button>
     </div>
-    <div class="novo-hint">Crie um produto novo e ele fica salvo na sua lista.</div>
-    <div class="search"><input id="busca" type="text" placeholder="Buscar produto (com ou sem acento)..." /></div>
+    <div class="banco-acoes">
+      <button id="btnBaixarBanco">⬇︎ Baixar banco</button>
+      <button id="btnImportarBanco">⬆︎ Importar banco</button>
+      <input type="file" id="fileBanco" accept=".json,application/json" hidden />
+    </div>
+    <div class="search"><input id="busca" type="text" placeholder="Buscar itens" /></div>
     <div class="list" id="listaProdutos"></div>
     <button class="close" id="modalClose">Fechar</button>
   </div>
@@ -172,38 +203,29 @@
 <script>
 "use strict";
 
-/* ====== Tabela base de preços ====== */
-var BASE = [
-  { id: "vaso",      nome: "Vaso sanitário",                   preco: 250 },
-  { id: "sifao",     nome: "Sifão",                            preco: 50  },
-  { id: "valvula",   nome: "Válvula de escoamento",            preco: 50  },
-  { id: "torn_mono", nome: "Torneira mono comando",            preco: 250 },
-  { id: "torn_simp", nome: "Torneira simples",                 preco: 120 },
-  { id: "acab_reg",  nome: "Acabamento de registro",           preco: 70  },
-  { id: "acab_polo", nome: "Acabamento registro polo da Deca", preco: 120 },
-  { id: "chuveiro",  nome: "Chuveiro",                         preco: 150 },
-  { id: "ducha",     nome: "Ducha higiênica",                  preco: 120 },
-  { id: "toalheiro", nome: "Toalheiro elétrico",               preco: 350 },
-  { id: "acessorio", nome: "Acessório (cada item)",            preco: 90  },
-  { id: "dispenser", nome: "Dispenser",                        preco: 70  },
-  { id: "acab_14",   nome: "Acabamento de registro 1/4",       preco: 80  }
-];
-
-/* ====== Itens customizados (persistem no navegador) ====== */
-var CUSTOM_KEY = "gq_produtos_custom";
-var customizados = [];
-try {
-  var raw = localStorage.getItem(CUSTOM_KEY);
-  if (raw) customizados = JSON.parse(raw) || [];
-} catch (e) { customizados = []; }
-function salvarCustom(){ try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(customizados)); } catch (e) {} }
-
+/* ====== Banco de itens ====== */
+/* Fonte da verdade: arquivo itens.json ao lado deste HTML.
+   Quando o arquivo não pode ser lido (ex.: aberto direto por file://),
+   usa a cópia embutida em <script id="banco-itens">. */
 var PRODUTOS = [];
-function rebuildProdutos(){ PRODUTOS = BASE.concat(customizados); }
-rebuildProdutos();
+
+function lerBancoEmbutido(){
+  try {
+    var el = document.getElementById("banco-itens");
+    var j = JSON.parse(el.textContent);
+    return (j && j.itens) ? j.itens : [];
+  } catch (e){ return []; }
+}
+
+function carregarBanco(){
+  return fetch("itens.json", { cache: "no-store" })
+    .then(function(resp){ if (!resp.ok) throw 0; return resp.json(); })
+    .then(function(j){ return (j && j.itens && j.itens.length) ? j.itens : lerBancoEmbutido(); })
+    .catch(function(){ return lerBancoEmbutido(); });
+}
 
 /* ====== Estado da OS ====== */
-/* item: { nome, preco, quantidade } — preco é o unitário efetivo (editável por OS) */
+/* item: { nome, preco, quantidade, editado } */
 var ambientes = [];
 var ambienteAlvo = null;
 
@@ -342,12 +364,20 @@ function render(){
 }
 
 /* ====== Ações ====== */
+$("btnNovaOS").addEventListener("click", function(){
+  if (!confirm("Iniciar uma nova ordem? Os dados da ordem atual serão apagados.")) return;
+  $("osTitulo").value = ""; $("osCliente").value = ""; $("osObs").value = "";
+  ambientes = [{ id: uid(), nome: "Banheiro social", itens: [] }];
+  render();
+  window.scrollTo(0, 0);
+});
+
 $("btnAddAmb").addEventListener("click", function(){
   ambientes.push({ id: uid(), nome: "Ambiente " + (ambientes.length+1), itens: [] });
   render();
 });
 
-/* ====== Modal seletor ====== */
+/* ====== Modal seletor / banco ====== */
 function abrirModal(ambId){
   ambienteAlvo = ambId;
   $("busca").value = "";
@@ -360,15 +390,47 @@ $("modalScrim").addEventListener("click", fecharModal);
 $("modalClose").addEventListener("click", fecharModal);
 $("busca").addEventListener("input", function(e){ renderLista(e.target.value); });
 
+/* criar item novo no banco */
 $("btnNovoItem").addEventListener("click", function(){
   var nome = ($("novoNome").value||"").trim();
   var preco = parseValor($("novoPreco").value);
   if (!nome){ alert("Informe o nome do item."); return; }
   if (preco === null){ alert("Informe um valor válido."); return; }
-  customizados.push({ id: "c"+uid(), nome: nome, preco: preco, custom: true });
-  salvarCustom(); rebuildProdutos();
+  PRODUTOS.push({ id: "i"+uid(), nome: nome, preco: preco });
   $("novoNome").value = ""; $("novoPreco").value = "";
   renderLista("");
+});
+
+/* baixar banco (gera itens.json com a lista atual) */
+$("btnBaixarBanco").addEventListener("click", function(){
+  var dados = { itens: PRODUTOS.map(function(p){ return { id: p.id, nome: p.nome, preco: p.preco }; }) };
+  var blob = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a"); a.href = url; a.download = "itens.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
+});
+
+/* importar banco (carrega um itens.json) */
+$("btnImportarBanco").addEventListener("click", function(){ $("fileBanco").click(); });
+$("fileBanco").addEventListener("change", function(e){
+  var f = e.target.files && e.target.files[0];
+  if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try {
+      var j = JSON.parse(reader.result);
+      var lista = (j && j.itens) ? j.itens : (Array.isArray(j) ? j : null);
+      if (!lista || !lista.length) throw 0;
+      PRODUTOS = lista.map(function(p){
+        return { id: p.id || ("i"+uid()), nome: String(p.nome||"").trim(), preco: Number(p.preco)||0 };
+      }).filter(function(p){ return p.nome; });
+      renderLista("");
+      alert("Banco importado: " + PRODUTOS.length + " itens.");
+    } catch (err){ alert("Arquivo inválido. Use um itens.json gerado por este app."); }
+    $("fileBanco").value = "";
+  };
+  reader.readAsText(f);
 });
 
 function renderLista(filtro){
@@ -379,7 +441,7 @@ function renderLista(filtro){
 
   if (achou.length === 0){
     var vazio = document.createElement("div");
-    vazio.className = "empty"; vazio.textContent = "Nenhum produto encontrado.";
+    vazio.className = "empty"; vazio.textContent = "Nenhum item encontrado.";
     lista.appendChild(vazio); return;
   }
 
@@ -389,12 +451,9 @@ function renderLista(filtro){
 
     var main = document.createElement("div");
     main.className = "main";
-    var left = document.createElement("div");
     var t = document.createElement("span"); t.className = "t"; t.textContent = p.nome;
-    left.appendChild(t);
-    if (p.custom){ var tag = document.createElement("span"); tag.className = "tagc"; tag.textContent = "• meu item"; left.appendChild(tag); }
-    var pr = document.createElement("div"); pr.className = "p"; pr.textContent = brl(p.preco);
-    main.appendChild(left); main.appendChild(pr);
+    var pr = document.createElement("span"); pr.className = "p"; pr.textContent = brl(p.preco);
+    main.appendChild(t); main.appendChild(pr);
     main.addEventListener("click", function(){
       var a = null;
       for (var i=0;i<ambientes.length;i++){ if (ambientes[i].id===ambienteAlvo){ a=ambientes[i]; break; } }
@@ -407,17 +466,15 @@ function renderLista(filtro){
     });
     row.appendChild(main);
 
-    if (p.custom){
-      var rmc = document.createElement("button");
-      rmc.className = "rmc"; rmc.textContent = "✕"; rmc.title = "Excluir da lista";
-      rmc.addEventListener("click", function(ev){
-        ev.stopPropagation();
-        if (!confirm("Excluir \"" + p.nome + "\" da sua lista de itens?")) return;
-        customizados = customizados.filter(function(x){ return x.id !== p.id; });
-        salvarCustom(); rebuildProdutos(); renderLista($("busca").value);
-      });
-      row.appendChild(rmc);
-    }
+    var rmc = document.createElement("button");
+    rmc.className = "rmc"; rmc.textContent = "✕"; rmc.title = "Excluir item do banco";
+    rmc.addEventListener("click", function(ev){
+      ev.stopPropagation();
+      if (!confirm("Excluir \"" + p.nome + "\" do banco de itens?\n\nDepois use “Baixar banco” para salvar a alteração.")) return;
+      PRODUTOS = PRODUTOS.filter(function(x){ return x !== p; });
+      renderLista($("busca").value);
+    });
+    row.appendChild(rmc);
 
     lista.appendChild(row);
   });
@@ -442,13 +499,13 @@ function gerarPDF(){
   var dataStr = new Date().toLocaleDateString("pt-BR");
 
   doc.setFillColor(14,22,38); doc.rect(0,0,W,90,"F");
-  try { doc.addImage(LOGO, "JPEG", M, 22, 46, 46); } catch(e){}
+  if (LOGO) try { doc.addImage(LOGO, "JPEG", M, 22, 46, 46); } catch(e){}
   doc.setTextColor(210,173,102); doc.setFont("helvetica","bold"); doc.setFontSize(20);
   doc.text("GET QUALITY", M+58, 44);
   doc.setTextColor(200,215,225); doc.setFont("helvetica","normal"); doc.setFontSize(10);
   doc.text("Ordem de Serviço  •  " + dataStr, M+58, 62);
 
-  // marca d agua (logo ao fundo)
+  // marca d'água (logo ao fundo)
   if (LOGO && doc.setGState && doc.GState){
     try {
       doc.setGState(new doc.GState({opacity:0.05}));
@@ -461,7 +518,7 @@ function gerarPDF(){
   var y = 118;
   doc.setTextColor(20,20,20); doc.setFont("helvetica","bold"); doc.setFontSize(14);
   doc.text(titulo, M, y); y += 18;
-  doc.setFont("helvetica","normal"); doc.setFontSize(11);
+  doc.setFontSize(11);
   if (cliente){ doc.setFont("helvetica","bolditalic"); doc.text("Cliente: " + cliente, M, y); doc.setFont("helvetica","normal"); y += 16; }
   y += 4;
 
@@ -529,17 +586,15 @@ elBtnWpp.addEventListener("click", async function(){
     return;
   }
 
-  // Celular: folha de compartilhar já com o PDF anexado -> escolha o WhatsApp
   if (navigator.canShare && navigator.canShare({ files: [file] })){
     try {
       await navigator.share({ files: [file], text: texto, title: "Orçamento Get Quality" });
       return;
     } catch (e){
-      if (e && e.name === "AbortError") return; // cancelou
+      if (e && e.name === "AbortError") return;
     }
   }
 
-  // Computador / sem suporte: baixa o PDF e abre o WhatsApp com a mensagem
   try { r.doc.save(r.nome); } catch (e){}
   window.open("https://wa.me/?text=" + encodeURIComponent(texto + "\n\n(PDF em anexo)"), "_blank");
 });
@@ -547,6 +602,7 @@ elBtnWpp.addEventListener("click", async function(){
 /* ====== Start ====== */
 ambientes.push({ id: uid(), nome: "Banheiro social", itens: [] });
 render();
+carregarBanco().then(function(itens){ PRODUTOS = itens; });
 </script>
 </body>
 </html>
