@@ -10,19 +10,27 @@ import { state, OWNERS, $, emit } from "./store.js";
 const DEBUG = (typeof location !== "undefined") && location.search.indexOf("debug=1") !== -1;
 const diag = { email: "", uid: "", exists: "?", admin: "?", aprovado: "?", erroLer: "-", erroGravar: "-" };
 function mostrarDiag(){
+  const u = auth && auth.currentUser;
+  const info = {
+    firebase: auth ? "ok" : "FALHOU",
+    logado: !!u,
+    email: u ? (u.email || "(sem)") : "-",
+    flag_lembrado: (function(){ try { return localStorage.getItem("gq_acesso"); } catch (e){ return "indisponivel"; } })(),
+    doc_existe: diag.exists,
+    admin: diag.admin,
+    aprovado: diag.aprovado,
+    ACESSO: state.ADMIN,
+    SUPERADMIN: state.SUPERADMIN,
+    erro_ler: diag.erroLer,
+    erro_gravar: diag.erroGravar,
+    OWNERS: OWNERS
+  };
+  // Sempre no console, pra facilitar o diagnóstico.
+  console.log("%c[GET QUALITY] estado de acesso", "color:#d2ad66;font-weight:bold", info);
   if (!DEBUG) return;
   const el = $("dbg"); if (!el) return;
-  const u = auth && auth.currentUser;
   el.style.display = "block";
-  el.textContent =
-    "DIAGNÓSTICO\n" +
-    "firebase=" + (auth ? "ok" : "FALHOU") +
-    " | logado=" + (!!u) +
-    " | email=" + (u ? (u.email || "(sem)") : "-") + "\n" +
-    "doc_existe=" + diag.exists + " | admin=" + diag.admin + " | aprovado=" + diag.aprovado + "\n" +
-    "ACESSO(ADMIN)=" + state.ADMIN + " | SUPERADMIN=" + state.SUPERADMIN + "\n" +
-    "erro_ler=" + diag.erroLer + " | erro_gravar=" + diag.erroGravar + "\n" +
-    "OWNERS=" + JSON.stringify(OWNERS);
+  el.textContent = "DIAGNÓSTICO\n" + JSON.stringify(info, null, 2);
 }
 
 function setGateMsg(txt, cls){
@@ -107,6 +115,7 @@ async function fazerLogin(){
     if (c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment"){
       try { await auth.signInWithRedirect(provider); return; } catch (e2){}
     }
+    console.error("[GET QUALITY] erro no login:", (e && e.code) || "", (e && e.message) || e);
     setGateMsg("Não consegui entrar: " + ((e && e.message) || e), "err");
   }
 }
@@ -131,8 +140,10 @@ export function iniciarLogin(){
 
   if (!auth){ aplicarEstado(); return; }
 
-  auth.getRedirectResult().catch(function(){});
+  console.log("[GET QUALITY] iniciando. firebase=" + (auth ? "ok" : "FALHOU") + " db=" + (db ? "ok" : "FALHOU"));
+  auth.getRedirectResult().catch(function(e){ console.error("[GET QUALITY] getRedirectResult:", (e && e.code) || e); });
   auth.onAuthStateChanged(async function(user){
+    console.log("[GET QUALITY] onAuthStateChanged ->", user ? (user.email || user.uid) : "deslogado");
     if (user && db){ await garantirUsuario(user); await checarAcesso(user); }
     else { state.ADMIN = false; state.SUPERADMIN = false; }
     aplicarEstado();
