@@ -199,11 +199,22 @@
     </div>
     <div class="banco-acoes">
       <button id="btnAdmin">⚙︎ Acesso admin</button>
+      <button id="btnAcessos" style="display:none">👥 Acessos</button>
       <button id="btnBaixarBanco">⬇︎ Backup</button>
     </div>
     <div class="search"><input id="busca" type="text" placeholder="Buscar itens" /></div>
     <div class="list" id="listaProdutos"></div>
     <button class="close" id="modalClose">Fechar</button>
+  </div>
+</div>
+
+<div class="modal" id="modalAcessos">
+  <div class="scrim" id="acessosScrim"></div>
+  <div class="sheet">
+    <h3>Liberar acessos</h3>
+    <div style="font-size:11.5px;color:var(--dim);padding:0 16px 10px;line-height:1.4">Quem entrar com o Google aparece aqui. Libere para a pessoa poder adicionar/excluir itens.</div>
+    <div class="list" id="listaAcessos"></div>
+    <button class="close" id="acessosClose">Fechar</button>
   </div>
 </div>
 
@@ -224,6 +235,7 @@ try { firebase.initializeApp(firebaseConfig); db = firebase.firestore(); auth = 
 
 var PRODUTOS = [];
 var ADMIN = false;
+var SUPERADMIN = false;
 
 function lerBancoEmbutido(){
   try {
@@ -401,7 +413,7 @@ $("busca").addEventListener("input", function(e){ renderLista(e.target.value); }
 
 /* criar item novo no banco */
 $("btnNovoItem").addEventListener("click", async function(){
-  if (!ADMIN){ alert("Faça login como admin (⚙︎ Acesso admin) para adicionar itens."); return; }
+  if (!ADMIN){ alert((auth && auth.currentUser) ? "Sua conta está pendente de liberação pelo admin." : "Entre com o Google em ⚙︎ Acesso admin para adicionar itens."); return; }
   var nome = ($("novoNome").value||"").trim();
   var preco = parseValor($("novoPreco").value);
   if (!nome){ alert("Informe o nome do item."); return; }
@@ -496,7 +508,7 @@ function renderLista(filtro){
     rmc.className = "rmc"; rmc.textContent = "✕"; rmc.title = "Excluir item do banco";
     rmc.addEventListener("click", async function(ev){
       ev.stopPropagation();
-      if (!ADMIN){ alert("Faça login como admin (⚙︎ Acesso admin) para excluir itens."); return; }
+      if (!ADMIN){ alert((auth && auth.currentUser) ? "Sua conta está pendente de liberação pelo admin." : "Entre com o Google em ⚙︎ Acesso admin para excluir itens."); return; }
       if (!confirm("Excluir \"" + p.nome + "\" do banco de todos?")) return;
       try { await db.collection("itens").doc(p.id).delete(); statusBanco("✓ Item removido do banco", "on"); }
       catch (e){
@@ -634,8 +646,11 @@ ambientes.push({ id: uid(), nome: "Banheiro social", itens: [] });
 render();
 /* ====== Conexão com o banco (tempo real) ====== */
 function aplicarAdminUI(){
+  var logado = !!(auth && auth.currentUser);
   var b = $("btnAdmin");
-  if (b) b.textContent = ADMIN ? "⚙︎ Sair admin" : "⚙︎ Acesso admin";
+  if (b) b.textContent = logado ? "⚙︎ Sair" : "⚙︎ Acesso admin";
+  var ac = $("btnAcessos");
+  if (ac) ac.style.display = SUPERADMIN ? "block" : "none";
 }
 
 async function seedSeVazio(){
@@ -652,14 +667,70 @@ async function seedSeVazio(){
   } catch (e){}
 }
 
+async function garantirUsuario(user){
+  try {
+    var ref = db.collection("usuarios").doc(user.uid);
+    var snap = await ref.get();
+    if (!snap.exists){ await ref.set({ email: user.email || "", nome: user.displayName || "", aprovado: false, criado: Date.now() }); }
+  } catch (e){}
+}
+async function checarAcesso(user){
+  SUPERADMIN = false;
+  try { await db.collection("usuarios").limit(1).get(); SUPERADMIN = true; } catch (e){ SUPERADMIN = false; }
+  var aprovado = false;
+  try { var s = await db.collection("usuarios").doc(user.uid).get(); aprovado = !!(s.exists && s.data().aprovado); } catch (e){}
+  ADMIN = SUPERADMIN || aprovado;
+}
+
 if (auth){
   auth.getRedirectResult().catch(function(){});
-  auth.onAuthStateChanged(function(user){
-    ADMIN = !!user;
+  auth.onAuthStateChanged(async function(user){
+    if (user && db){ await garantirUsuario(user); await checarAcesso(user); }
+    else { ADMIN = false; SUPERADMIN = false; }
     aplicarAdminUI();
-    statusBanco(ADMIN ? "✓ Admin conectado — você pode editar o banco" : "Banco online (Firebase) ✓", "on");
+    if (!user) statusBanco("Banco online (Firebase) ✓", "on");
+    else if (ADMIN) statusBanco("✓ Conectado — você pode editar o banco", "on");
+    else statusBanco("Conta pendente — peça ao admin para liberar seu acesso", "dirty");
     if (modal.classList.contains("open")) renderLista($("busca").value);
     if (ADMIN) seedSeVazio();
+  });
+}
+
+/* ====== Liberar acessos (só superadmin) ====== */
+var unsubAcessos = null;
+function fecharAcessos(){ $("modalAcessos").classList.remove("open"); if (unsubAcessos){ unsubAcessos(); unsubAcessos = null; } }
+$("btnAcessos").addEventListener("click", function(){ if (SUPERADMIN) abrirAcessos(); });
+$("acessosScrim").addEventListener("click", fecharAcessos);
+$("acessosClose").addEventListener("click", fecharAcessos);
+
+function abrirAcessos(){
+  $("modalAcessos").classList.add("open");
+  if (unsubAcessos) unsubAcessos();
+  unsubAcessos = db.collection("usuarios").onSnapshot(function(snap){
+    renderAcessos(snap.docs.map(function(d){ var x = d.data(); return { id:d.id, email:x.email||"(sem e-mail)", aprovado:!!x.aprovado }; }));
+  }, function(){ renderAcessos([]); });
+}
+function renderAcessos(users){
+  var lista = $("listaAcessos"); lista.innerHTML = "";
+  if (!users.length){ var e=document.createElement("div"); e.className="empty"; e.textContent="Ninguém entrou ainda."; lista.appendChild(e); return; }
+  users.sort(function(a,b){ return (a.aprovado===b.aprovado)?0:(a.aprovado?1:-1); });
+  users.forEach(function(u){
+    var row = document.createElement("div"); row.className = "prow";
+    var left = document.createElement("div"); left.style.flex = "1"; left.style.minWidth = "0";
+    var t = document.createElement("div"); t.className = "t"; t.textContent = u.email;
+    var st = document.createElement("div"); st.style.fontSize = "11.5px"; st.style.fontWeight = "700";
+    st.textContent = u.aprovado ? "Liberado" : "Pendente";
+    st.style.color = u.aprovado ? "var(--wpp)" : "var(--gold)";
+    left.appendChild(t); left.appendChild(st);
+    row.appendChild(left);
+    var btn = document.createElement("button"); btn.className = "rmc"; btn.style.width = "auto"; btn.style.padding = "0 12px";
+    if (u.aprovado){ btn.textContent = "Bloquear"; } else { btn.textContent = "Liberar"; btn.style.borderColor = "var(--wpp)"; btn.style.color = "var(--wpp)"; }
+    btn.addEventListener("click", async function(){
+      try { await db.collection("usuarios").doc(u.id).update({ aprovado: !u.aprovado }); }
+      catch (e){ alert("Não consegui alterar: " + ((e && e.message) || e)); }
+    });
+    row.appendChild(btn);
+    lista.appendChild(row);
   });
 }
 
