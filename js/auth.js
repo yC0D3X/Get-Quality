@@ -7,6 +7,24 @@
 import { db, auth, firebase } from "./firebase.js";
 import { state, OWNERS, $, emit } from "./store.js";
 
+const DEBUG = (typeof location !== "undefined") && location.search.indexOf("debug=1") !== -1;
+const diag = { email: "", uid: "", exists: "?", admin: "?", aprovado: "?", erroLer: "-", erroGravar: "-" };
+function mostrarDiag(){
+  if (!DEBUG) return;
+  const el = $("dbg"); if (!el) return;
+  const u = auth && auth.currentUser;
+  el.style.display = "block";
+  el.textContent =
+    "DIAGNÓSTICO\n" +
+    "firebase=" + (auth ? "ok" : "FALHOU") +
+    " | logado=" + (!!u) +
+    " | email=" + (u ? (u.email || "(sem)") : "-") + "\n" +
+    "doc_existe=" + diag.exists + " | admin=" + diag.admin + " | aprovado=" + diag.aprovado + "\n" +
+    "ACESSO(ADMIN)=" + state.ADMIN + " | SUPERADMIN=" + state.SUPERADMIN + "\n" +
+    "erro_ler=" + diag.erroLer + " | erro_gravar=" + diag.erroGravar + "\n" +
+    "OWNERS=" + JSON.stringify(OWNERS);
+}
+
 function setGateMsg(txt, cls){
   const el = $("gateMsg"); if (!el) return;
   el.innerHTML = txt || "";
@@ -31,7 +49,7 @@ async function garantirUsuario(user){
       const d = snap.data();
       if (!d.admin || !d.aprovado){ await ref.update({ admin: true, aprovado: true }); }
     }
-  } catch (e){ /* regras podem bloquear; segue pendente */ }
+  } catch (e){ diag.erroGravar = (e && e.code) || (e && e.message) || String(e); }
 }
 
 // Lê do Firestore se a pessoa está liberada e/ou é admin.
@@ -39,8 +57,10 @@ async function checarAcesso(user){
   let admin = false, aprovado = false;
   try {
     const s = await db.collection("usuarios").doc(user.uid).get();
+    diag.exists = s.exists;
     if (s.exists){ const d = s.data(); admin = !!d.admin; aprovado = !!d.aprovado; }
-  } catch (e){ /* sem permissão de leitura = sem acesso */ }
+  } catch (e){ diag.erroLer = (e && e.code) || (e && e.message) || String(e); }
+  diag.admin = admin; diag.aprovado = aprovado;
   state.SUPERADMIN = admin;
   state.ADMIN = admin || aprovado;
 }
@@ -71,6 +91,8 @@ function aplicarEstado(){
   } else {
     setGateMsg("", "");
   }
+
+  mostrarDiag();
 }
 
 async function fazerLogin(){
