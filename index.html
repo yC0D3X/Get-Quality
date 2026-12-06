@@ -12,6 +12,11 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 </head>
 <body>
+<script>
+  // Síncrono e antes de qualquer pintura: se este navegador já tem acesso
+  // lembrado, mostra o app na hora — mata o flash da tela de login no reload.
+  try { if (localStorage.getItem("gq_acesso") === "1") document.body.classList.add("app-ready"); } catch (e) {}
+</script>
 <!-- Banco de itens embutido (cópia de segurança, usada quando o Firestore não responde) -->
 <script type="application/json" id="banco-itens">
 {
