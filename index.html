@@ -412,7 +412,11 @@ $("btnNovoItem").addEventListener("click", async function(){
     await db.collection("itens").add({ nome: nome, preco: preco, criado: Date.now() });
     $("novoNome").value = ""; $("novoPreco").value = "";
     statusBanco("✓ Item adicionado ao banco", "on");
-  } catch (e){ alert("Não consegui salvar: " + ((e && e.message) || e)); statusBanco("Falha ao salvar", "dirty"); }
+  } catch (e){
+    if (e && e.code === "permission-denied") alert("Esta conta não tem permissão para editar o banco.");
+    else alert("Não consegui salvar: " + ((e && e.message) || e));
+    statusBanco("Falha ao salvar", "dirty");
+  }
 });
 
 /* baixar banco (gera itens.json com a lista atual) */
@@ -433,22 +437,24 @@ function statusBanco(txt, cls){
   el.style.display = txt ? "block" : "none";
 }
 
-/* ====== Acesso admin (login Firebase) ====== */
+/* ====== Acesso admin (login com Google) ====== */
 $("btnAdmin").addEventListener("click", async function(){
   if (!auth){ alert("Sem conexão com o Firebase."); return; }
   if (ADMIN){
-    if (confirm("Sair do modo admin neste aparelho?")){ try { await auth.signOut(); } catch(e){} }
+    if (confirm("Sair da conta admin?")){ try { await auth.signOut(); } catch(e){} }
     return;
   }
-  var email = prompt("ACESSO ADMIN\n\nE-mail:");
-  if (!email) return;
-  var senha = prompt("Senha:");
-  if (!senha) return;
-  statusBanco("Entrando...", "off");
+  var provider = new firebase.auth.GoogleAuthProvider();
+  statusBanco("Entrando com Google...", "off");
   try {
-    await auth.signInWithEmailAndPassword(email.trim(), senha);
+    await auth.signInWithPopup(provider);
   } catch (e){
-    alert("Não foi possível entrar. Verifique o e-mail e a senha.");
+    var c = e && e.code;
+    if (c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request"){ statusBanco("Banco online (Firebase) ✓", "on"); return; }
+    if (c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment"){
+      try { await auth.signInWithRedirect(provider); return; } catch (e2){}
+    }
+    alert("Não consegui entrar com o Google: " + ((e && e.message) || e));
     statusBanco("Banco online (Firebase) ✓", "on");
   }
 });
@@ -493,7 +499,10 @@ function renderLista(filtro){
       if (!ADMIN){ alert("Faça login como admin (⚙︎ Acesso admin) para excluir itens."); return; }
       if (!confirm("Excluir \"" + p.nome + "\" do banco de todos?")) return;
       try { await db.collection("itens").doc(p.id).delete(); statusBanco("✓ Item removido do banco", "on"); }
-      catch (e){ alert("Não consegui excluir: " + ((e && e.message) || e)); }
+      catch (e){
+        if (e && e.code === "permission-denied") alert("Esta conta não tem permissão para editar o banco.");
+        else alert("Não consegui excluir: " + ((e && e.message) || e));
+      }
     });
     row.appendChild(rmc);
 
@@ -644,6 +653,7 @@ async function seedSeVazio(){
 }
 
 if (auth){
+  auth.getRedirectResult().catch(function(){});
   auth.onAuthStateChanged(function(user){
     ADMIN = !!user;
     aplicarAdminUI();
