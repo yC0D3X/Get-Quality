@@ -6,6 +6,9 @@
 <title>Get Quality — Gerador de OS</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <style>
   :root{
     --bg:#0e1626; --card:#162233; --card2:#1d2b3e; --line:#2c3c52;
@@ -166,7 +169,7 @@
 
   <button class="btn add-amb" id="btnAddAmb">＋ Adicionar ambiente</button>
 
-  <p class="hint">Toque no <b>valor de um item</b> na OS para alterar o preço só daquela ordem. Os itens vêm do <b>banco (itens.json)</b> — edite lá ou use os botões do seletor.</p>
+  <p class="hint">Toque no <b>valor de um item</b> na OS para alterar o preço só daquela ordem. Os itens ficam num <b>banco online</b> — adicionar/excluir aparece pra todos. Entre em <b>⚙︎ Acesso admin</b> para editar.</p>
 </div>
 
 <div class="bar">
@@ -207,11 +210,20 @@
 <script>
 "use strict";
 
-/* ====== Banco de itens ====== */
-/* Fonte da verdade: arquivo itens.json ao lado deste HTML.
-   Quando o arquivo não pode ser lido (ex.: aberto direto por file://),
-   usa a cópia embutida em <script id="banco-itens">. */
+/* ====== Banco de itens (Firebase Firestore) ====== */
+var firebaseConfig = {
+  apiKey: "AIzaSyDVHNvrSS0HTdPQEB3VdaPeT3zqcJjPVq4",
+  authDomain: "get-quality-3122d.firebaseapp.com",
+  projectId: "get-quality-3122d",
+  storageBucket: "get-quality-3122d.firebasestorage.app",
+  messagingSenderId: "851923681593",
+  appId: "1:851923681593:web:a92cd2a1b29a841c18e8e8"
+};
+var db = null, auth = null;
+try { firebase.initializeApp(firebaseConfig); db = firebase.firestore(); auth = firebase.auth(); } catch (e){}
+
 var PRODUTOS = [];
+var ADMIN = false;
 
 function lerBancoEmbutido(){
   try {
@@ -219,17 +231,6 @@ function lerBancoEmbutido(){
     var j = JSON.parse(el.textContent);
     return (j && j.itens) ? j.itens : [];
   } catch (e){ return []; }
-}
-
-var GH_REPO = "yC0D3X/Get-Quality";
-var GH_API  = "https://api.github.com/repos/" + GH_REPO + "/contents/itens.json";
-var RAW_URL = "https://raw.githubusercontent.com/" + GH_REPO + "/main/itens.json";
-
-function carregarBanco(){
-  return fetch(RAW_URL + "?v=" + Date.now(), { cache: "no-store" })
-    .then(function(resp){ if (!resp.ok) throw 0; return resp.json(); })
-    .then(function(j){ return (j && j.itens && j.itens.length) ? { itens:j.itens, fonte:"online" } : { itens:lerBancoEmbutido(), fonte:"local" }; })
-    .catch(function(){ return { itens:lerBancoEmbutido(), fonte:"local" }; });
 }
 
 /* ====== Estado da OS ====== */
@@ -400,14 +401,18 @@ $("busca").addEventListener("input", function(e){ renderLista(e.target.value); }
 
 /* criar item novo no banco */
 $("btnNovoItem").addEventListener("click", async function(){
+  if (!ADMIN){ alert("Faça login como admin (⚙︎ Acesso admin) para adicionar itens."); return; }
   var nome = ($("novoNome").value||"").trim();
   var preco = parseValor($("novoPreco").value);
   if (!nome){ alert("Informe o nome do item."); return; }
   if (preco === null){ alert("Informe um valor válido."); return; }
-  PRODUTOS.push({ id: "i"+uid(), nome: nome, preco: preco });
-  $("novoNome").value = ""; $("novoPreco").value = "";
-  renderLista("");
-  await persistir("Adiciona item: " + nome, "Item adicionado");
+  if (!db){ alert("Sem conexão com o banco."); return; }
+  statusBanco("Salvando...", "off");
+  try {
+    await db.collection("itens").add({ nome: nome, preco: preco, criado: Date.now() });
+    $("novoNome").value = ""; $("novoPreco").value = "";
+    statusBanco("✓ Item adicionado ao banco", "on");
+  } catch (e){ alert("Não consegui salvar: " + ((e && e.message) || e)); statusBanco("Falha ao salvar", "dirty"); }
 });
 
 /* baixar banco (gera itens.json com a lista atual) */
@@ -420,12 +425,7 @@ $("btnBaixarBanco").addEventListener("click", function(){
   setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
 });
 
-/* ====== Gravação no banco (itens.json no GitHub) ====== */
-function ghToken(){ try { return localStorage.getItem("gq_gh_token") || ""; } catch(e){ return ""; } }
-function ghPin(){ try { return localStorage.getItem("gq_pin") || ""; } catch(e){ return ""; } }
-function bancoJSON(){ return JSON.stringify({ itens: PRODUTOS.map(function(p){ return { id:p.id, nome:p.nome, preco:p.preco }; }) }, null, 2) + "\n"; }
-function b64utf8(s){ return btoa(unescape(encodeURIComponent(s))); }
-
+/* ====== Estado do banco / admin ====== */
 function statusBanco(txt, cls){
   var el = $("fonteBanco"); if (!el) return;
   el.textContent = txt || "";
@@ -433,57 +433,24 @@ function statusBanco(txt, cls){
   el.style.display = txt ? "block" : "none";
 }
 
-async function salvarNoGitHub(mensagem){
-  var token = ghToken();
-  if (!token) return { ok:false, motivo:"sem_token" };
-  try {
-    var get = await fetch(GH_API + "?ref=main&v=" + Date.now(), { cache:"no-store", headers:{ "Authorization":"Bearer "+token, "Accept":"application/vnd.github+json" } });
-    if (get.status === 401 || get.status === 403) return { ok:false, motivo:"token_invalido" };
-    if (!get.ok) return { ok:false, motivo:"erro" };
-    var info = await get.json();
-    var put = await fetch(GH_API, {
-      method:"PUT",
-      headers:{ "Authorization":"Bearer "+token, "Accept":"application/vnd.github+json", "Content-Type":"application/json" },
-      body: JSON.stringify({ message: mensagem, content: b64utf8(bancoJSON()), sha: info.sha, branch:"main" })
-    });
-    if (put.status === 401 || put.status === 403) return { ok:false, motivo:"token_invalido" };
-    if (!put.ok) return { ok:false, motivo:"erro" };
-    return { ok:true };
-  } catch(e){ return { ok:false, motivo:"rede" }; }
-}
-
-async function persistir(mensagem, okLabel){
-  if (!ghToken()){ statusBanco("Salvo só neste aparelho — configure ⚙︎ para salvar no banco de todos.", "dirty"); return; }
-  statusBanco("Salvando no banco...", "off");
-  var r = await salvarNoGitHub(mensagem);
-  if (r.ok){ statusBanco("✓ " + okLabel + " — já no banco de todos", "on"); }
-  else if (r.motivo === "token_invalido"){ alert("Chave de acesso inválida ou sem permissão. Reconfigure em ⚙︎ Acesso admin."); statusBanco("Falha ao salvar no banco", "dirty"); }
-  else { alert("Não consegui salvar no banco agora. Verifique a internet e tente de novo."); statusBanco("Falha ao salvar no banco", "dirty"); }
-}
-
-/* ====== Acesso admin (chave do GitHub + senha de exclusão) ====== */
+/* ====== Acesso admin (login Firebase) ====== */
 $("btnAdmin").addEventListener("click", async function(){
-  if (ghToken()){
-    var o = prompt("Acesso admin já configurado neste aparelho.\n\n• Digite uma NOVA senha de exclusão para trocar\n• Digite SAIR para remover o acesso deste aparelho\n• Cancele para manter tudo");
-    if (o === null) return;
-    if (o.trim().toLowerCase() === "sair"){ localStorage.removeItem("gq_gh_token"); localStorage.removeItem("gq_pin"); statusBanco("Acesso admin removido deste aparelho.", "off"); alert("Acesso removido deste aparelho."); return; }
-    if (o.trim()){ localStorage.setItem("gq_pin", o.trim()); alert("Senha de exclusão atualizada."); }
+  if (!auth){ alert("Sem conexão com o Firebase."); return; }
+  if (ADMIN){
+    if (confirm("Sair do modo admin neste aparelho?")){ try { await auth.signOut(); } catch(e){} }
     return;
   }
-  var t = prompt("ACESSO ADMIN\n\nCole a chave de acesso do GitHub (token com permissão de escrita no repositório):");
-  if (!t) return;
-  t = t.trim();
-  statusBanco("Validando chave de acesso...", "off");
+  var email = prompt("ACESSO ADMIN\n\nE-mail:");
+  if (!email) return;
+  var senha = prompt("Senha:");
+  if (!senha) return;
+  statusBanco("Entrando...", "off");
   try {
-    var r = await fetch(GH_API + "?ref=main&v=" + Date.now(), { cache:"no-store", headers:{ "Authorization":"Bearer "+t, "Accept":"application/vnd.github+json" } });
-    if (!r.ok){ alert("Chave inválida ou sem acesso ao repositório."); statusBanco("", ""); return; }
-  } catch(e){ alert("Sem internet para validar a chave."); statusBanco("", ""); return; }
-  var pin = prompt("Chave válida! Agora defina uma SENHA para excluir itens:");
-  if (!pin || !pin.trim()){ alert("Senha não definida — configuração cancelada."); statusBanco("", ""); return; }
-  localStorage.setItem("gq_gh_token", t);
-  localStorage.setItem("gq_pin", pin.trim());
-  statusBanco("✓ Acesso admin configurado neste aparelho", "on");
-  alert("Pronto! Agora adicionar e excluir itens salva direto no banco de todos.");
+    await auth.signInWithEmailAndPassword(email.trim(), senha);
+  } catch (e){
+    alert("Não foi possível entrar. Verifique o e-mail e a senha.");
+    statusBanco("Banco online (Firebase) ✓", "on");
+  }
 });
 
 function renderLista(filtro){
@@ -523,14 +490,10 @@ function renderLista(filtro){
     rmc.className = "rmc"; rmc.textContent = "✕"; rmc.title = "Excluir item do banco";
     rmc.addEventListener("click", async function(ev){
       ev.stopPropagation();
-      if (!ghToken()){ alert("Configure o Acesso admin (⚙︎) para excluir itens do banco."); return; }
-      var tent = prompt("Senha para excluir \"" + p.nome + "\":");
-      if (tent === null) return;
-      if (!ghPin() || tent !== ghPin()){ alert("Senha incorreta."); return; }
-      if (!confirm("Confirmar exclusão de \"" + p.nome + "\" do banco de todos?")) return;
-      PRODUTOS = PRODUTOS.filter(function(x){ return x !== p; });
-      renderLista($("busca").value);
-      await persistir("Remove item: " + p.nome, "Item removido");
+      if (!ADMIN){ alert("Faça login como admin (⚙︎ Acesso admin) para excluir itens."); return; }
+      if (!confirm("Excluir \"" + p.nome + "\" do banco de todos?")) return;
+      try { await db.collection("itens").doc(p.id).delete(); statusBanco("✓ Item removido do banco", "on"); }
+      catch (e){ alert("Não consegui excluir: " + ((e && e.message) || e)); }
     });
     row.appendChild(rmc);
 
@@ -660,11 +623,49 @@ elBtnWpp.addEventListener("click", async function(){
 /* ====== Start ====== */
 ambientes.push({ id: uid(), nome: "Banheiro social", itens: [] });
 render();
-carregarBanco().then(function(r){
-  PRODUTOS = r.itens;
-  if (r.fonte === "online") statusBanco("Banco online (itens.json) ✓", "on");
-  else statusBanco("Banco offline — usando cópia local", "off");
-});
+/* ====== Conexão com o banco (tempo real) ====== */
+function aplicarAdminUI(){
+  var b = $("btnAdmin");
+  if (b) b.textContent = ADMIN ? "⚙︎ Sair admin" : "⚙︎ Acesso admin";
+}
+
+async function seedSeVazio(){
+  if (!db || !ADMIN) return;
+  try {
+    var snap = await db.collection("itens").limit(1).get();
+    if (!snap.empty) return;
+    if (!confirm("O banco está vazio. Importar os 13 itens padrão agora?")) return;
+    var base = lerBancoEmbutido();
+    var batch = db.batch();
+    base.forEach(function(p){ var ref = db.collection("itens").doc(); batch.set(ref, { nome: p.nome, preco: p.preco, criado: Date.now() }); });
+    await batch.commit();
+    statusBanco("✓ Itens padrão importados", "on");
+  } catch (e){}
+}
+
+if (auth){
+  auth.onAuthStateChanged(function(user){
+    ADMIN = !!user;
+    aplicarAdminUI();
+    statusBanco(ADMIN ? "✓ Admin conectado — você pode editar o banco" : "Banco online (Firebase) ✓", "on");
+    if (modal.classList.contains("open")) renderLista($("busca").value);
+    if (ADMIN) seedSeVazio();
+  });
+}
+
+if (db){
+  db.collection("itens").orderBy("nome").onSnapshot(function(snap){
+    PRODUTOS = snap.docs.map(function(d){ var x = d.data(); return { id: d.id, nome: x.nome, preco: Number(x.preco)||0 }; });
+    statusBanco(ADMIN ? "✓ Admin conectado — você pode editar o banco" : "Banco online (Firebase) ✓", "on");
+    if (modal.classList.contains("open")) renderLista($("busca").value);
+  }, function(err){
+    PRODUTOS = lerBancoEmbutido();
+    statusBanco("Banco offline — usando cópia local", "off");
+    if (modal.classList.contains("open")) renderLista($("busca").value);
+  });
+} else {
+  PRODUTOS = lerBancoEmbutido();
+}
 </script>
 </body>
 </html>
