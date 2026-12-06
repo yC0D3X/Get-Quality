@@ -48,8 +48,13 @@ async function checarAcesso(user){
 // Ajusta o portão conforme o estado atual.
 function aplicarEstado(){
   const user = auth && auth.currentUser;
-  if (state.ADMIN) document.body.classList.add("app-ready");
-  else document.body.classList.remove("app-ready");
+  if (state.ADMIN){
+    document.body.classList.add("app-ready");
+    try { localStorage.setItem("gq_acesso", "1"); } catch (e){}
+  } else {
+    document.body.classList.remove("app-ready");
+    try { localStorage.removeItem("gq_acesso"); } catch (e){}
+  }
 
   const logado = !!user;
   const bl = $("btnLogin"), bs = $("btnGateSair");
@@ -90,6 +95,10 @@ export async function fazerLogout(){
 }
 
 export function iniciarLogin(){
+  // Sem flash: quem já tinha acesso vê o app na hora, sem o portão piscar.
+  // Só volta ao portão se a verificação do Firebase negar o acesso.
+  try { if (localStorage.getItem("gq_acesso") === "1") document.body.classList.add("app-ready"); } catch (e){}
+
   const bl = $("btnLogin"); if (bl) bl.addEventListener("click", fazerLogin);
   const bs = $("btnGateSair"); if (bs) bs.addEventListener("click", fazerLogout);
 
