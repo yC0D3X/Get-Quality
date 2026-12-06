@@ -61,7 +61,7 @@ function renderLista(filtro){
     row.appendChild(main);
 
     const rmc = document.createElement("button");
-    rmc.className = "rmc"; rmc.innerHTML = '<span class="ic">' + ICON.trash + '</span>'; rmc.title = "Excluir item do banco";
+    rmc.className = "rmc"; rmc.innerHTML = '<span class="ic" data-anim="shake">' + ICON.trash + '</span>'; rmc.title = "Excluir item do banco";
     rmc.addEventListener("click", async function(ev){
       ev.stopPropagation();
       if (!state.ADMIN){ alert("Você não tem permissão para editar o banco."); return; }

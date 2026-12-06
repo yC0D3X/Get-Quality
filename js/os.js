@@ -61,7 +61,7 @@ export function render(){
       const pr = document.createElement("div");
       pr.className = "p" + (it.editado ? " edit" : "");
       const valTxt = document.createElement("span"); valTxt.textContent = brl(it.preco) + " / un";
-      const pen = document.createElement("span"); pen.className = "pen"; pen.innerHTML = '<span class="ic">' + ICON.pencil + '</span>';
+      const pen = document.createElement("span"); pen.className = "pen"; pen.innerHTML = '<span class="ic" data-anim="wiggle">' + ICON.pencil + '</span>';
       pr.appendChild(valTxt); pr.appendChild(pen);
       pr.title = "Tocar para editar o valor nesta OS";
       pr.addEventListener("click", function(){ editarPreco(it); });
@@ -85,7 +85,7 @@ export function render(){
       row.appendChild(sub);
 
       const del = document.createElement("button");
-      del.className = "del"; del.innerHTML = '<span class="ic">' + ICON.close + '</span>'; del.title = "Remover item";
+      del.className = "del"; del.innerHTML = '<span class="ic" data-anim="rot90">' + ICON.close + '</span>'; del.title = "Remover item";
       del.addEventListener("click", function(){
         a.itens = a.itens.filter(function(x){ return x !== it; });
         render();

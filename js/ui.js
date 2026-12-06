@@ -6,11 +6,33 @@ import { ICON, aplicarIcones } from "./icons.js";
 function aplicarRotuloTema(){
   const b = $("btnTema"); if (!b) return;
   const claro = document.body.classList.contains("light");
-  b.innerHTML = '<span class="ic">' + (claro ? ICON.moon : ICON.sun) + '</span>' + (claro ? "Modo escuro" : "Modo claro");
+  b.innerHTML = '<span class="ic" data-anim="spin">' + (claro ? ICON.moon : ICON.sun) + '</span>' + (claro ? "Modo escuro" : "Modo claro");
+}
+
+// Reinicia a animação de um ícone (hover no desktop, toque no mobile).
+function tocar(ic){
+  if (!ic || ic.classList.contains("play")) return;
+  ic.classList.add("play");
+}
+function iniciarAnimacoesIcones(){
+  document.addEventListener("pointerover", function(e){
+    if (e.pointerType && e.pointerType !== "mouse") return;
+    const b = e.target.closest("button"); if (!b) return;
+    tocar(b.querySelector(".ic"));
+  });
+  document.addEventListener("click", function(e){
+    const b = e.target.closest("button"); if (!b) return;
+    tocar(b.querySelector(".ic"));
+  });
+  document.addEventListener("animationend", function(e){
+    const el = e.target;
+    if (el && el.classList && el.classList.contains("play")) el.classList.remove("play");
+  });
 }
 
 export function iniciarUI(){
   aplicarIcones();
+  iniciarAnimacoesIcones();
 
   const menu = $("menu"), btn = $("btnMenu");
   if (btn && menu){

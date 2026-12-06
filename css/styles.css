@@ -34,6 +34,23 @@ header.app p{margin:0;font-size:12px;color:var(--dim)}
 .item .nm .p .pen .ic{width:12px;height:12px}
 .btn .ic{width:1.15em;height:1.15em}
 
+/* ===== Animação dos ícones (hover no desktop, toque no mobile) ===== */
+@keyframes ic-pop{0%{transform:scale(1)}45%{transform:scale(1.28)}100%{transform:scale(1)}}
+@keyframes ic-spin{to{transform:rotate(360deg)}}
+@keyframes ic-bob{0%,100%{transform:translateY(0)}45%{transform:translateY(3px)}}
+@keyframes ic-slide{0%,100%{transform:translateX(0)}45%{transform:translateX(3px)}}
+@keyframes ic-rot90{from{transform:rotate(0)}to{transform:rotate(90deg)}}
+@keyframes ic-wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+@keyframes ic-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-2px)}50%{transform:translateX(2px)}80%{transform:translateX(-1px)}}
+.ic.play{animation:ic-pop .42s ease}
+.ic.play[data-anim="spin"]{animation:ic-spin .6s ease}
+.ic.play[data-anim="bob"]{animation:ic-bob .5s ease}
+.ic.play[data-anim="slide"]{animation:ic-slide .5s ease}
+.ic.play[data-anim="rot90"]{animation:ic-rot90 .4s ease}
+.ic.play[data-anim="wiggle"]{animation:ic-wiggle .5s ease}
+.ic.play[data-anim="shake"]{animation:ic-shake .45s ease}
+@media (prefers-reduced-motion:reduce){ .ic.play{animation:none !important} }
+
 .field{margin-bottom:12px}
 .field label{display:block;font-size:12px;color:var(--dim);margin:0 0 5px 2px;font-weight:600}
 input[type=text],textarea,input.num{
