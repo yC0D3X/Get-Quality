@@ -126,7 +126,7 @@ html.light .bar{background:rgba(255,255,255,.93)}
 .gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top))}
 .gate-card{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:30px 24px 26px;text-align:center}
 .gate-card img{width:72px;height:72px;border-radius:18px;object-fit:cover;box-shadow:var(--shadow);margin-bottom:14px}
-.gate-card h1{font-size:24px;margin:0 0 2px;font-weight:800}
+.gate-card h1{font-size:24px;margin:0 0 22px;font-weight:800}
 .gate-card h1 b{color:var(--gold)}
 .gate-card .sub{font-size:13px;color:var(--dim);margin:0 0 22px}
 .gate-card button{width:100%;border:none;border-radius:13px;padding:14px;font-size:15px;font-weight:800;cursor:pointer}

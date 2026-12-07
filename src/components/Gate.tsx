@@ -31,7 +31,6 @@ export default function Gate(props: GateProps) {
       <div className="gate-card">
         <img src={LOGO} alt="Get Quality" />
         <h1>GET <b>QUALITY</b></h1>
-        <p className="sub">Gerador de Ordem de Serviço</p>
 
         {props.pendente ? (
           <>
