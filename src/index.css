@@ -132,9 +132,26 @@ html.light .bar{background:rgba(255,255,255,.93)}
 .gate-card h1 b{color:var(--gold)}
 .gate-card .sub{font-size:13px;color:var(--dim);margin:0 0 22px}
 .gate-card button{width:100%;border:none;border-radius:13px;padding:14px;font-size:15px;font-weight:800;cursor:pointer}
-.gate-login{background:linear-gradient(135deg,var(--goldsoft),var(--gold2));color:#2a1e06;display:flex;align-items:center;justify-content:center;gap:9px}
-.gate-login:active{transform:scale(.98)}
-.gate-sair{margin-top:12px;background:var(--card2);border:1px solid var(--line);color:var(--ink)}
+.gate-label{font-size:12px;font-weight:700;letter-spacing:.4px;color:var(--dim);text-transform:uppercase;margin-bottom:12px}
+.gate-card .gate-prov{display:flex;flex-direction:column;gap:10px}
+.gate-card .prov-btn{display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid transparent}
+.gate-card .prov-btn span{font-size:15px;font-weight:800}
+.gate-card .prov-btn svg{flex:0 0 auto}
+.gate-card .prov-btn:active{transform:scale(.98)}
+.gate-card .prov-btn:disabled{opacity:.6}
+.gate-card .prov-btn.google{background:#fff;color:#1f1f1f;border-color:#dadce0}
+.gate-card .prov-btn.apple{background:#000;color:#fff}
+.gate-sair{margin-top:16px;background:var(--card2);border:1px solid var(--line);color:var(--ink)}
+.gate-ou{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--dim);font-size:12px;font-weight:600}
+.gate-ou::before,.gate-ou::after{content:"";flex:1;height:1px;background:var(--line)}
+.gate-form{display:flex;flex-direction:column;gap:10px}
+.gate-form input{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:13px 14px;font-size:16px;outline:none;text-align:left;transition:border-color .15s}
+.gate-form input:focus{border-color:var(--gold)}
+.gate-card .gate-primary{background:linear-gradient(135deg,var(--goldsoft),var(--gold2));color:#2a1e06}
+.gate-card .gate-primary:active{transform:scale(.98)}
+.gate-links{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px}
+.gate-card .gate-link{width:auto;background:none;border:none;color:var(--gold);font-size:13px;font-weight:700;cursor:pointer;padding:4px}
+.gate-msg.ok{color:var(--wpp)}
 .gate-msg{font-size:13px;line-height:1.5;margin-top:18px;min-height:18px}
 .gate-msg.pend{color:var(--gold)}
 .gate-msg.err{color:var(--danger)}

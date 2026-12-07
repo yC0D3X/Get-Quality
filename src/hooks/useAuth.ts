@@ -5,9 +5,16 @@ import {
   signInWithRedirect,
   getRedirectResult,
   GoogleAuthProvider,
+  OAuthProvider,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
   signOut,
+  type AuthProvider,
   type User
 } from "firebase/auth";
+import { usuarioParaEmail } from "@/lib/format";
+
+export type Provedor = "google" | "apple";
 import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import { auth, db, OWNERS } from "@/lib/firebase";
 
@@ -17,7 +24,9 @@ export interface AuthState {
   superadmin: boolean; // admin
   carregando: boolean;
   pendente: boolean; // logado mas sem acesso
-  login: () => Promise<void>;
+  login: (provedor?: Provedor) => Promise<void>;
+  loginUsuario: (usuario: string, senha: string) => Promise<void>;
+  cadastrarUsuario: (usuario: string, senha: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -90,8 +99,16 @@ export function useAuth(): AuthState {
     return () => unsub();
   }, []);
 
-  const login = async () => {
-    const provider = new GoogleAuthProvider();
+  const login = async (provedor: Provedor = "google") => {
+    let provider: AuthProvider;
+    if (provedor === "apple") {
+      const ap = new OAuthProvider("apple.com");
+      ap.addScope("email");
+      ap.addScope("name");
+      provider = ap;
+    } else {
+      provider = new GoogleAuthProvider();
+    }
     try {
       await signInWithPopup(auth, provider);
     } catch (e: any) {
@@ -104,10 +121,25 @@ export function useAuth(): AuthState {
     }
   };
 
+  const loginUsuario = async (usuario: string, senha: string) => {
+    const email = usuarioParaEmail(usuario);
+    if (!email) throw { code: "gq/usuario-invalido" };
+    await signInWithEmailAndPassword(auth, email, senha);
+  };
+
+  const cadastrarUsuario = async (usuario: string, senha: string) => {
+    const email = usuarioParaEmail(usuario);
+    if (!email) throw { code: "gq/usuario-invalido" };
+    await createUserWithEmailAndPassword(auth, email, senha);
+  };
+
   const logout = async () => {
     try { await signOut(auth); } catch {}
   };
 
   const pendente = !!user && !acesso && !carregando;
-  return { user, acesso, superadmin, carregando, pendente, login, logout };
+  return {
+    user, acesso, superadmin, carregando, pendente,
+    login, loginUsuario, cadastrarUsuario, logout
+  };
 }

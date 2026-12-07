@@ -172,6 +172,8 @@ export default function App() {
         pendente={auth.pendente}
         carregando={auth.carregando}
         onLogin={auth.login}
+        onLoginUsuario={auth.loginUsuario}
+        onCadastrar={auth.cadastrarUsuario}
         onSair={auth.logout}
       />
     );

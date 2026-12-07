@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { collection, deleteDoc, doc, onSnapshot, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import type { Usuario } from "@/lib/types";
+import { rotuloConta } from "@/lib/format";
 import { Trash } from "@/components/animate-ui/icons/trash";
 
 interface AccessPanelProps {
@@ -65,7 +66,7 @@ export default function AccessPanel(props: AccessPanelProps) {
   };
 
   const remover = async (u: Usuario) => {
-    if (!confirm('Remover a conta "' + u.email + '"?\nEla volta como pendente se entrar de novo.')) return;
+    if (!confirm('Remover a conta "' + rotuloConta(u.email) + '"?\nEla volta como pendente se entrar de novo.')) return;
     try {
       await deleteDoc(doc(db, "usuarios", u.id));
     } catch (e) {
@@ -102,7 +103,7 @@ export default function AccessPanel(props: AccessPanelProps) {
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                   <span style={{ fontSize: 14, fontWeight: 700, wordBreak: "break-all", flex: 1 }}>
-                    {u.email}{souEu ? " (você)" : ""}
+                    {rotuloConta(u.email)}{souEu ? " (você)" : ""}
                   </span>
                   <span style={chip(u.aprovado ? "var(--wpp)" : "var(--dim)")}>
                     {u.aprovado ? "liberado" : "pendente"}

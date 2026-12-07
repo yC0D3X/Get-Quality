@@ -4,6 +4,23 @@ export function uid(): string {
   return Math.random().toString(36).slice(2, 9);
 }
 
+// Login por usuário: montamos um "e-mail fake" interno para o Firebase.
+export const DOMINIO_CONTA = "getquality.app";
+
+export function usuarioParaEmail(usuario: string): string | null {
+  const slug = semAcento(usuario).trim().replace(/\s+/g, "").replace(/[^a-z0-9._-]/g, "");
+  if (slug.length < 3) return null;
+  return slug + "@" + DOMINIO_CONTA;
+}
+
+// Rótulo mostrado no painel: usuário puro quando for conta por usuário; e-mail real caso contrário.
+export function rotuloConta(email: string): string {
+  const e = (email || "").toLowerCase();
+  const suf = "@" + DOMINIO_CONTA;
+  if (e.endsWith(suf)) return e.slice(0, e.length - suf.length);
+  return email || "(sem conta)";
+}
+
 export function brl(n: number): string {
   return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(n);
 }
