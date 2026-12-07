@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useItens } from "@/hooks/useItens";
+import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import type { Ambiente, Produto } from "@/lib/types";
 import { brl, parseValor, totalAmbiente, totalGeral, uid } from "@/lib/format";
 import { gerarPDF, mensagemCurta } from "@/lib/pdf";
@@ -13,6 +14,7 @@ import { Minus } from "@/components/animate-ui/icons/minus";
 import { Pencil } from "@/components/animate-ui/icons/pencil";
 import { X } from "@/components/animate-ui/icons/x";
 import { FileText } from "@/components/animate-ui/icons/file-text";
+import { AnimateIcon } from "@animate-ui/react/icons";
 
 function novoAmbiente(nome: string): Ambiente {
   return { id: uid(), nome, itens: [] };
@@ -51,6 +53,8 @@ export default function App() {
     setObs("");
     setAmbientes([novoAmbiente("Ambiente 1")]);
   };
+
+  const pull = usePullToRefresh(novaOS, !!auth.acesso && !modalAlvo && !acessosAberto);
 
   const addAmbiente = () =>
     setAmbientes((p) => [...p, novoAmbiente("Ambiente " + (p.length + 1))]);
@@ -181,6 +185,22 @@ export default function App() {
 
   return (
     <>
+      <div
+        className={"ptr" + (pull.pronto ? " pronto" : "")}
+        style={{ transform: `translate(-50%, ${pull.puxado - 50}px)`, opacity: Math.min(1, pull.puxado / 60) }}
+        aria-hidden="true"
+      >
+        <svg
+          width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"
+          style={{ transform: `rotate(${pull.puxado * 3}deg)` }}
+        >
+          <path d="M21 12a9 9 0 1 1-3-6.7" />
+          <path d="M21 3v6h-6" />
+        </svg>
+        <span>{pull.pronto ? "Solte para nova ordem" : "Puxe para nova ordem"}</span>
+      </div>
+
       <div className="wrap">
         <Header
           superadmin={auth.superadmin}
@@ -263,10 +283,12 @@ export default function App() {
               ))
             )}
 
-            <button className="btn add-item" onClick={() => setModalAlvo(a.id)}>
-              <CirclePlus size={18} animateOnHover animateOnTap animation="default" />
-              Adicionar item
-            </button>
+            <AnimateIcon asChild animateOnHover animateOnTap animation="default">
+              <button className="btn add-item" onClick={() => setModalAlvo(a.id)}>
+                <CirclePlus size={18} />
+                Adicionar item
+              </button>
+            </AnimateIcon>
 
             <div className="amb-foot">
               <span className="lbl">Subtotal</span>
@@ -275,10 +297,12 @@ export default function App() {
           </div>
         ))}
 
-        <button className="btn add-amb" onClick={addAmbiente}>
-          <CirclePlus size={18} animateOnHover animateOnTap animation="default" />
-          Adicionar ambiente
-        </button>
+        <AnimateIcon asChild animateOnHover animateOnTap animation="default">
+          <button className="btn add-amb" onClick={addAmbiente}>
+            <CirclePlus size={18} />
+            Adicionar ambiente
+          </button>
+        </AnimateIcon>
 
         <div className="field" style={{ marginTop: 14 }}>
           <label>Observações</label>
