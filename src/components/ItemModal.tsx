@@ -93,9 +93,11 @@ export default function ItemModal(props: ItemModalProps) {
           </div>
         )}
 
-        <div className={"fonte-banco " + (props.online ? "on" : "off")}>
-          {props.online ? "Conectado ao banco de itens" : "Usando banco local (offline)"}
-        </div>
+        {props.superadmin && (
+          <div className={"fonte-banco " + (props.online ? "on" : "off")}>
+            {props.online ? "Conectado ao banco de itens" : "Usando banco local (offline)"}
+          </div>
+        )}
 
         <div className="search">
           <input
