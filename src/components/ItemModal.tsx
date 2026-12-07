@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { addDoc, collection, deleteDoc, doc, writeBatch } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import type { Produto } from "@/lib/types";
+import type { Ambiente, Produto } from "@/lib/types";
 import { brl, parseValor, semAcento } from "@/lib/format";
 import { BANCO_LOCAL } from "@/lib/bancoLocal";
 import { CirclePlus } from "@/components/animate-ui/icons/hugeicons/circle-plus";
@@ -11,6 +11,7 @@ interface ItemModalProps {
   produtos: Produto[];
   online: boolean;
   superadmin: boolean;
+  ambiente: Ambiente | null;
   onClose: () => void;
   onPick: (p: Produto) => void;
 }
@@ -123,10 +124,17 @@ export default function ItemModal(props: ItemModalProps) {
           ) : lista.length === 0 ? (
             <div className="empty" style={{ padding: 16 }}>Nenhum item encontrado.</div>
           ) : (
-            lista.map((p) => (
-              <div className="prow" key={p.id}>
+            lista.map((p) => {
+              const n =
+                props.ambiente?.itens.find((it) => it.nome === p.nome && !it.editado)
+                  ?.quantidade ?? 0;
+              return (
+              <div className={"prow" + (n > 0 ? " no-carrinho" : "")} key={p.id}>
                 <div className="main" onClick={() => props.onPick(p)}>
-                  <span className="t">{p.nome}</span>
+                  <span className="t">
+                    {p.nome}
+                    {n > 0 && <span className="cart-badge">{n}x</span>}
+                  </span>
                   <span className="p">{brl(p.preco)}</span>
                 </div>
                 {props.superadmin && (
@@ -135,7 +143,8 @@ export default function ItemModal(props: ItemModalProps) {
                   </button>
                 )}
               </div>
-            ))
+              );
+            })
           )}
         </div>
 

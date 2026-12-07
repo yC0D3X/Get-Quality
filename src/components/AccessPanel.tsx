@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { collection, doc, onSnapshot, updateDoc } from "firebase/firestore";
+import { collection, deleteDoc, doc, onSnapshot, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import type { Usuario } from "@/lib/types";
+import { Trash } from "@/components/animate-ui/icons/trash";
 
 interface AccessPanelProps {
   meuUid: string | null;
@@ -63,6 +64,15 @@ export default function AccessPanel(props: AccessPanelProps) {
     }
   };
 
+  const remover = async (u: Usuario) => {
+    if (!confirm('Remover a conta "' + u.email + '"?\nEla volta como pendente se entrar de novo.')) return;
+    try {
+      await deleteDoc(doc(db, "usuarios", u.id));
+    } catch (e) {
+      alert("Não foi possível remover.");
+    }
+  };
+
   return (
     <div className="modal">
       <div className="scrim" onClick={props.onClose} />
@@ -98,6 +108,15 @@ export default function AccessPanel(props: AccessPanelProps) {
                     {u.aprovado ? "liberado" : "pendente"}
                   </span>
                   {u.admin && <span style={chip("var(--gold)")}>admin</span>}
+                  <button
+                    className="rmc"
+                    title="Remover conta"
+                    disabled={souEu}
+                    style={{ opacity: souEu ? 0.35 : 1 }}
+                    onClick={() => remover(u)}
+                  >
+                    <Trash size={16} animateOnHover animateOnTap animation="default" />
+                  </button>
                 </div>
                 <div style={{ display: "flex", gap: 8 }}>
                   <button

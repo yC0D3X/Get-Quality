@@ -320,6 +320,7 @@ export default function App() {
           produtos={produtos}
           online={online}
           superadmin={auth.superadmin}
+          ambiente={ambientes.find((a) => a.id === modalAlvo) ?? null}
           onClose={() => setModalAlvo(null)}
           onPick={escolherProduto}
         />

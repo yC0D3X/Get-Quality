@@ -117,6 +117,8 @@ html.light .bar{background:rgba(255,255,255,.93)}
 .prow .rmc{flex:0 0 auto;width:32px;height:32px;border:1.5px solid var(--danger);background:transparent;color:var(--danger);border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .prow .rmc:active{background:var(--danger);color:#fff}
 .prow+.prow{border-top:1px solid var(--line)}
+.prow.no-carrinho{background:rgba(210,173,102,.08);border-radius:12px}
+.cart-badge{display:inline-flex;align-items:center;justify-content:center;margin-left:8px;min-width:26px;height:20px;padding:0 6px;border-radius:999px;background:linear-gradient(135deg,var(--goldsoft),var(--gold2));color:#2a1e06;font-size:12px;font-weight:800;vertical-align:middle}
 .sheet .close{margin:4px 16px 14px;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px;font-weight:700;cursor:pointer}
 
 .hint{font-size:11.5px;color:var(--dim);text-align:center;margin-top:10px;line-height:1.5}
