@@ -41,7 +41,7 @@ export default function Header(props: HeaderProps) {
         <p>Gerador de Ordem de Serviço</p>
       </div>
 
-      <button className="nova-os" onClick={props.onNovaOS}>
+      <button className="nova-os so-desktop" onClick={props.onNovaOS}>
         <CirclePlus size={18} animateOnHover animateOnTap animation="default" />
         Nova ordem
       </button>
@@ -53,7 +53,7 @@ export default function Header(props: HeaderProps) {
           style={{ marginLeft: 8 }}
           onClick={() => setAberto((v) => !v)}
         >
-          <Menu size={18} animateOnHover animateOnTap animate={aberto} />
+          <Menu size={18} animate={aberto} />
         </button>
 
         {aberto && (
